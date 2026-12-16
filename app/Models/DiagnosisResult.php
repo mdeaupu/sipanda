@@ -14,6 +14,11 @@ class DiagnosisResult extends Model
 {
     use HasFactory;
 
+    protected $fillable = [
+        'consultation_id', 'disease_id', 'disease_code_snapshot',
+        'disease_name_snapshot', 'final_cf', 'ranking', 'result_status',
+    ];
+
     #[Fillable([
         'consultation_id', 'disease_id', 'disease_code_snapshot',
         'disease_name_snapshot', 'final_cf', 'ranking', 'result_status',

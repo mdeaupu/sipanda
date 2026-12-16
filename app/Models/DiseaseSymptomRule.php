@@ -13,6 +13,10 @@ class DiseaseSymptomRule extends Model
 {
     use HasFactory;
 
+    protected $fillable = [
+        'disease_id', 'symptom_id', 'cf_rule', 'source_note', 'is_active',
+    ];
+
     #[Fillable([
         'disease_id', 'symptom_id', 'cf_rule', 'source_note', 'is_active',
     ])]

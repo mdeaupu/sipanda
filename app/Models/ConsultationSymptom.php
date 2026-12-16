@@ -13,6 +13,11 @@ class ConsultationSymptom extends Model
 {
     use HasFactory;
 
+    protected $fillable = [
+        'consultation_id', 'symptom_id', 'user_cf',
+        'symptom_code_snapshot', 'symptom_name_snapshot',
+    ];
+
     #[Fillable([
         'consultation_id', 'symptom_id', 'user_cf',
         'symptom_code_snapshot', 'symptom_name_snapshot',

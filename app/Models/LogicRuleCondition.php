@@ -13,6 +13,10 @@ class LogicRuleCondition extends Model
 {
     use HasFactory;
 
+    protected $fillable = [
+        'logic_rule_id', 'symptom_id', 'position', 'operator',
+    ];
+
     #[Fillable([
         'logic_rule_id', 'symptom_id', 'position', 'operator',
     ])]

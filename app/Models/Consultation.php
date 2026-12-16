@@ -14,6 +14,11 @@ class Consultation extends Model
 {
     use HasFactory;
 
+    protected $fillable = [
+        'public_id', 'user_id', 'session_token_hash', 'display_name', 'age',
+        'status', 'knowledge_base_snapshot', 'consulted_at',
+    ];
+
     #[Fillable([
         'public_id', 'user_id', 'session_token_hash', 'display_name', 'age',
         'status', 'knowledge_base_snapshot', 'consulted_at',

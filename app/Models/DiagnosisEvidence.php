@@ -13,6 +13,13 @@ class DiagnosisEvidence extends Model
 {
     use HasFactory;
 
+    protected $table = 'diagnosis_evidences';
+    protected $fillable = [
+        'diagnosis_result_id', 'symptom_id', 'symptom_code_snapshot',
+        'symptom_name_snapshot', 'cf_user', 'cf_rule_snapshot', 'cf_evidence',
+        'combine_position', 'combined_cf_after', 'evidence_type',
+    ];
+
     #[Fillable([
         'diagnosis_result_id', 'symptom_id', 'symptom_code_snapshot',
         'symptom_name_snapshot', 'cf_user', 'cf_rule_snapshot', 'cf_evidence',

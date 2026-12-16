@@ -15,6 +15,11 @@ class Disease extends Model
 {
     use HasFactory, SoftDeletes;
 
+    protected $fillable = [
+        'code', 'name', 'affected_part', 'causes', 'description',
+        'general_handling', 'urgency_level', 'is_active', 'is_red_flag',
+    ];
+
     #[Fillable([
         'code', 'name', 'affected_part', 'causes', 'description',
         'general_handling', 'urgency_level', 'is_active', 'is_red_flag',

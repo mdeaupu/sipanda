@@ -14,6 +14,10 @@ class Symptom extends Model
 {
     use HasFactory, SoftDeletes;
 
+    protected $fillable = [
+        'code', 'name', 'description', 'question', 'is_active', 'is_red_flag',
+    ];
+
     #[Fillable([
         'code', 'name', 'description', 'question', 'is_active', 'is_red_flag',
     ])]

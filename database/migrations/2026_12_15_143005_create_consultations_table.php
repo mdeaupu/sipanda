@@ -17,7 +17,7 @@ return new class extends Migration
             $table->unsignedSmallInteger('age')->nullable();
             $table->string('status', 20);
             $table->json('knowledge_base_snapshot')->nullable();
-            $table->timestamp('consulted_at');
+            $table->timestamp('consulted_at')->nullable();
             $table->timestamps();
 
             $table->index('consulted_at');

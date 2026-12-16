@@ -30,6 +30,7 @@
     </x-nav>
 
     {{-- MAIN --}}
+    @if (auth()->check())
     <x-main>
         {{-- SIDEBAR --}}
         <x-slot:sidebar drawer="main-drawer" collapsible class="bg-base-100 lg:bg-inherit">
@@ -66,9 +67,14 @@
 
         {{-- The `$slot` goes here --}}
         <x-slot:content>
-            {{ $slot }}
+            {{ $slots['slot'] ?? $slot }}
         </x-slot:content>
     </x-main>
+    @else
+    <main class="w-full mx-auto max-w-screen-2xl">
+        {{ $slots['slot'] ?? $slot }}
+    </main>
+    @endif
 
     {{--  TOAST area --}}
     <x-toast />

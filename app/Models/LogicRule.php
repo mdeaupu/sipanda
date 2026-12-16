@@ -14,6 +14,11 @@ class LogicRule extends Model
 {
     use HasFactory;
 
+    protected $fillable = [
+        'rule_code', 'rule_type', 'disease_id', 'consequent_is_negated',
+        'cf_rule', 'description', 'source_reference', 'is_active',
+    ];
+
     #[Fillable([
         'rule_code', 'rule_type', 'disease_id', 'consequent_is_negated',
         'cf_rule', 'description', 'source_reference', 'is_active',

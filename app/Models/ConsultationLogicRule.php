@@ -13,6 +13,11 @@ class ConsultationLogicRule extends Model
 {
     use HasFactory;
 
+    protected $fillable = [
+        'consultation_id', 'logic_rule_id', 'rule_code_snapshot',
+        'rule_type_snapshot', 'matched', 'trace_snapshot',
+    ];
+
     #[Fillable([
         'consultation_id', 'logic_rule_id', 'rule_code_snapshot',
         'rule_type_snapshot', 'matched', 'trace_snapshot',
