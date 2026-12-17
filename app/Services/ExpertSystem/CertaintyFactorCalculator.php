@@ -41,7 +41,7 @@ readonly class CertaintyFactorCalculator
     }
 
     /**
-     * @param list<float> $evidences Urutan sudah ditentukan (deterministik)
+     * @param  list<float>  $evidences  Urutan sudah ditentukan (deterministik)
      * @return list<float> Hasil combined_cf_after setiap langkah
      */
     public function combineAll(array $evidences): array

@@ -4,27 +4,27 @@ declare(strict_types=1);
 
 namespace Tests\Unit\ExpertSystem;
 
+use App\DTO\ExpertSystem\EvidenceDto;
 use App\Models\Disease;
 use App\Models\DiseaseSymptomRule;
 use App\Models\Symptom;
-use App\DTO\ExpertSystem\EvidenceDto;
-use App\DTO\ExpertSystem\DiagnosisResultDto;
 use App\Services\ExpertSystem\DiagnosisResultBuilder;
 use App\Services\ExpertSystem\KnowledgeBaseValidator;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Tests\TestCase;
 
 class KnowledgeBaseValidatorTest extends TestCase
 {
     use RefreshDatabase;
+
     private KnowledgeBaseValidator $validator;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->validator = new KnowledgeBaseValidator();
+        $this->validator = new KnowledgeBaseValidator;
     }
 
     public function test_valid_knowledge_base_passes_validation(): void
@@ -91,7 +91,7 @@ class KnowledgeBaseValidatorTest extends TestCase
 
     public function test_result_builder_ranks_by_final_cf_desc(): void
     {
-        $builder = new DiagnosisResultBuilder();
+        $builder = new DiagnosisResultBuilder;
 
         $d1 = Disease::factory()->create(['code' => 'P01', 'name' => 'Disease 1', 'is_red_flag' => false]);
         $d2 = Disease::factory()->create(['code' => 'P02', 'name' => 'Disease 2', 'is_red_flag' => false]);
@@ -122,7 +122,7 @@ class KnowledgeBaseValidatorTest extends TestCase
 
     public function test_result_builder_tie_breaker_by_disease_code_asc(): void
     {
-        $builder = new DiagnosisResultBuilder();
+        $builder = new DiagnosisResultBuilder;
 
         $d1 = Disease::factory()->create(['code' => 'P01', 'name' => 'Disease 1', 'is_red_flag' => false]);
         $d2 = Disease::factory()->create(['code' => 'P02', 'name' => 'Disease 2', 'is_red_flag' => false]);
@@ -150,7 +150,7 @@ class KnowledgeBaseValidatorTest extends TestCase
 
     public function test_red_flag_warning_independent_of_ranking(): void
     {
-        $builder = new DiagnosisResultBuilder();
+        $builder = new DiagnosisResultBuilder;
 
         $d1 = Disease::factory()->create(['code' => 'P01', 'name' => 'Selulitis Orbitalis', 'is_red_flag' => true]);
         $d2 = Disease::factory()->create(['code' => 'P09', 'name' => 'Miopia', 'is_red_flag' => false]);
@@ -161,7 +161,7 @@ class KnowledgeBaseValidatorTest extends TestCase
                 'disease' => $d2,
                 'final_cf' => 0.9,
                 'evidence' => [
-                    (new \App\DTO\ExpertSystem\EvidenceDto(
+                    (new EvidenceDto(
                         symptomCode: 'G01',
                         symptomName: 'Test',
                         cfUser: 1.0,
@@ -177,7 +177,7 @@ class KnowledgeBaseValidatorTest extends TestCase
                 'disease' => $d1,
                 'final_cf' => 0.4,
                 'evidence' => [
-                    (new \App\DTO\ExpertSystem\EvidenceDto(
+                    (new EvidenceDto(
                         symptomCode: 'G01',
                         symptomName: 'Test',
                         cfUser: 1.0,
@@ -202,7 +202,7 @@ class KnowledgeBaseValidatorTest extends TestCase
 
     public function test_result_builder_separates_supporting_and_opposing(): void
     {
-        $builder = new DiagnosisResultBuilder();
+        $builder = new DiagnosisResultBuilder;
 
         $d1 = Disease::factory()->create(['code' => 'P01', 'name' => 'Test', 'is_red_flag' => false]);
 
@@ -211,7 +211,7 @@ class KnowledgeBaseValidatorTest extends TestCase
                 'disease' => $d1,
                 'final_cf' => 0.5,
                 'evidence' => [
-                    (new \App\DTO\ExpertSystem\EvidenceDto(
+                    (new EvidenceDto(
                         symptomCode: 'G01',
                         symptomName: 'Test',
                         cfUser: 1.0,
@@ -220,7 +220,7 @@ class KnowledgeBaseValidatorTest extends TestCase
                         evidenceType: 'supporting',
                         combinePosition: 1,
                     )),
-                    (new \App\DTO\ExpertSystem\EvidenceDto(
+                    (new EvidenceDto(
                         symptomCode: 'G02',
                         symptomName: 'Test 2',
                         cfUser: 1.0,

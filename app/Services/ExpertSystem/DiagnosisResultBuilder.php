@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Services\ExpertSystem;
 
-use App\Models\Symptom;
-use App\DTO\ExpertSystem\EvidenceDto;
 use App\DTO\ExpertSystem\DiagnosisResultDto;
+use App\DTO\ExpertSystem\EvidenceDto;
+use App\Models\Disease;
 
 readonly class DiagnosisResultBuilder
 {
     /**
-     * @param list<array{disease: \App\Models\Disease, final_cf: float, evidence: list<EvidenceDto>, combine_steps: list<float>}> $results
-     * @param list<array{rule_code: string, rule_type: string, matched: bool, trace: array}> $logicTrace
+     * @param  list<array{disease: Disease, final_cf: float, evidence: list<EvidenceDto>, combine_steps: list<float>}>  $results
+     * @param  list<array{rule_code: string, rule_type: string, matched: bool, trace: array}>  $logicTrace
      * @return list<DiagnosisResultDto>
      */
     public function build(array $results, array $logicTrace): array
@@ -64,6 +64,7 @@ readonly class DiagnosisResultBuilder
             if (($b->finalCf <=> $a->finalCf) !== 0) {
                 return $b->finalCf <=> $a->finalCf;
             }
+
             return strcmp($a->diseaseCode, $b->diseaseCode);
         });
 

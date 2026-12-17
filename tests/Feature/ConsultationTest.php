@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Actions\Consultation\SubmitConsultationAction;
 use App\Models\Consultation;
+use App\Models\ConsultationSymptom;
+use App\Models\DiagnosisResult;
 use App\Models\Disease;
-use App\Models\Symptom;
 use App\Models\DiseaseSymptomRule;
+use App\Models\Symptom;
 use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
 
@@ -174,7 +177,7 @@ class ConsultationTest extends TestCase
 
         // Submit dengan semua CF 0.0
         $symptom = Symptom::where('code', 'G01')->first();
-        \App\Models\ConsultationSymptom::create([
+        ConsultationSymptom::create([
             'consultation_id' => $consultation->id,
             'symptom_id' => $symptom->id,
             'user_cf' => 0.0,
@@ -202,7 +205,7 @@ class ConsultationTest extends TestCase
         $g01 = Symptom::where('code', 'G01')->first();
 
         // P01 dengan CF rendah (0.4) - bukan ranking #1
-        \App\Models\DiagnosisResult::create([
+        DiagnosisResult::create([
             'consultation_id' => $consultation->id,
             'disease_id' => $p01->id,
             'disease_code_snapshot' => 'P01',
@@ -214,7 +217,7 @@ class ConsultationTest extends TestCase
 
         // P02 dengan CF tinggi (0.9) - ranking #1
         $p02 = Disease::where('code', 'P02')->first();
-        \App\Models\DiagnosisResult::create([
+        DiagnosisResult::create([
             'consultation_id' => $consultation->id,
             'disease_id' => $p02->id,
             'disease_code_snapshot' => 'P02',
@@ -243,7 +246,7 @@ class ConsultationTest extends TestCase
 
         // CF 0.99 tidak valid, harus difilter
         $symptom = Symptom::where('code', 'G01')->first();
-        $action = app(\App\Actions\Consultation\SubmitConsultationAction::class);
+        $action = app(SubmitConsultationAction::class);
         $result = $action->execute([
             'symptoms' => [
                 ['symptom_id' => $symptom->id, 'cf_user' => 0.99],

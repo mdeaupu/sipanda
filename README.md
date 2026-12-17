@@ -51,7 +51,20 @@ In order to ensure that the Laravel community is welcoming to all, please review
 
 ## Security Vulnerabilities
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly administered.
+
+## Admin Access (Lokal)
+
+Setelah menjalakan `php artisan migrate:fresh --seed`, akun admin default tersedia:
+
+| Field | Nilai |
+|-------|-------|
+| Email | `admin@sipanda.local` |
+| Password | `admin123` |
+| Role | `admin` |
+| Status | Aktif |
+
+Akses area admin melalui `/admin/login`. Semua route di bawah `/admin/*` dilindungi oleh middleware autentikasi dan otorisasi role admin aktif.
 
 ## License
 

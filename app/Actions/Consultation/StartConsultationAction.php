@@ -28,7 +28,7 @@ readonly class StartConsultationAction
 
         // Simpan token mentah di session untuk verifikasi nanti
         session([
-            'consultation_token_' . $publicId => $rawToken,
+            'consultation_token_'.$publicId => $rawToken,
         ]);
 
         return $consultation;

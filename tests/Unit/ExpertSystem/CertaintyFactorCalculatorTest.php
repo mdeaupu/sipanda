@@ -14,7 +14,7 @@ class CertaintyFactorCalculatorTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->calc = new CertaintyFactorCalculator();
+        $this->calc = new CertaintyFactorCalculator;
     }
 
     public function test_single_evidence_returns_evidence_itself(): void

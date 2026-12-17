@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace App\Services\ExpertSystem;
 
 use App\Models\LogicRule;
-use App\Models\LogicRuleCondition;
-use App\Models\Symptom;
 
 readonly class RuleEvaluator
 {
     /**
-     * @param array<int> $selectedSymptomIds
+     * @param  array<int>  $selectedSymptomIds
      * @return list<array{rule_code: string, rule_type: string, matched: bool, trace: array}>
      */
     public function evaluate(array $selectedSymptomIds): array

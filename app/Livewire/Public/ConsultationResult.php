@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Public;
 
 use App\Models\Consultation;
+use App\Models\Disease;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -12,12 +13,19 @@ use Livewire\Component;
 class ConsultationResult extends Component
 {
     public string $publicId = '';
+
     public string $token = '';
+
     public array $results = [];
+
     public array $logicTrace = [];
+
     public bool $isValidToken = false;
+
     public string $errorMessage = '';
+
     public Consultation $consultation;
+
     public array $redFlagWarnings = [];
 
     public function mount(string $publicId): void
@@ -27,17 +35,19 @@ class ConsultationResult extends Component
 
         if (! $this->consultation) {
             $this->errorMessage = 'Konsultasi tidak ditemukan.';
+
             return;
         }
 
         // Verifikasi token
-        $rawToken = session('consultation_token_' . $publicId);
+        $rawToken = session('consultation_token_'.$publicId);
         if ($rawToken && hash_equals($this->consultation->session_token_hash, hash('sha256', $rawToken))) {
             $this->isValidToken = true;
             $this->token = $rawToken;
         } else {
             $this->isValidToken = false;
             $this->errorMessage = 'Akses tidak diizinkan. Token sesi tidak valid.';
+
             return;
         }
 
@@ -75,12 +85,12 @@ class ConsultationResult extends Component
             // Red flag warning
             if ($result->final_cf > 0) {
                 // Cek apakah disease adalah red flag
-                $disease = \App\Models\Disease::where('code', $result->disease_code_snapshot)->first();
+                $disease = Disease::where('code', $result->disease_code_snapshot)->first();
                 if ($disease && $disease->is_red_flag) {
                     $redFlagWarnings[] = [
                         'disease_code' => $disease->code,
                         'disease_name' => $disease->name,
-                        'warning' => 'Peringatan medis: ' . $disease->name . ' terdeteksi sebagai kondisi serius. Segera cari pertolongan dokter.',
+                        'warning' => 'Peringatan medis: '.$disease->name.' terdeteksi sebagai kondisi serius. Segera cari pertolongan dokter.',
                     ];
                 }
             }
@@ -95,7 +105,7 @@ class ConsultationResult extends Component
             $redFlagWarnings[] = [
                 'disease_code' => null,
                 'disease_name' => null,
-                'warning' => 'Peringatan medis: Gejala "' . $rs->symptom_name_snapshot . '" dapat menjadi pemicu kondisi serius. Segera cari pertolongan dokter.',
+                'warning' => 'Peringatan medis: Gejala "'.$rs->symptom_name_snapshot.'" dapat menjadi pemicu kondisi serius. Segera cari pertolongan dokter.',
             ];
         }
 

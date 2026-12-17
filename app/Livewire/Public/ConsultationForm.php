@@ -7,7 +7,6 @@ namespace App\Livewire\Public;
 use App\Actions\Consultation\StartConsultationAction;
 use App\Actions\Consultation\SubmitConsultationAction;
 use App\Models\Symptom;
-use Livewire\Attributes\Url;
 use Livewire\Component;
 
 class ConsultationForm extends Component
@@ -15,17 +14,25 @@ class ConsultationForm extends Component
     public ?string $layout = null;
 
     public string $publicId = '';
+
     public string $rawToken = '';
+
     public string $displayName = '';
+
     public ?int $age = null;
 
     public array $selectedSymptoms = [];
+
     public string $cfUser = '0.0';
+
     public int $symptomToEdit = 0;
 
     public bool $isSubmitting = false;
+
     public string $errorMessage = '';
+
     public string $successMessage = '';
+
     public string $searchQuery = '';
 
     public array $cfScale = [
@@ -40,7 +47,7 @@ class ConsultationForm extends Component
     {
         $consultation = $startAction->execute();
         $this->publicId = $consultation->public_id;
-        $this->rawToken = session('consultation_token_' . $consultation->public_id) ?? '';
+        $this->rawToken = session('consultation_token_'.$consultation->public_id) ?? '';
     }
 
     public function updatedSearchQuery(): void
@@ -113,9 +120,9 @@ class ConsultationForm extends Component
 
         if ($this->searchQuery !== '') {
             $query->where(function ($q) {
-                $q->where('code', 'like', '%' . $this->searchQuery . '%')
-                    ->orWhere('name', 'like', '%' . $this->searchQuery . '%')
-                    ->orWhere('question', 'like', '%' . $this->searchQuery . '%');
+                $q->where('code', 'like', '%'.$this->searchQuery.'%')
+                    ->orWhere('name', 'like', '%'.$this->searchQuery.'%')
+                    ->orWhere('question', 'like', '%'.$this->searchQuery.'%');
             });
         }
 

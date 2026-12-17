@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services\ExpertSystem;
 
-use App\Models\Disease;
-use App\Models\DiseaseSymptomRule;
-use App\Models\LogicRule;
-use App\Models\Symptom;
 use App\DTO\ExpertSystem\EvidenceDto;
+use App\Models\Disease;
+use App\Models\Symptom;
 
 readonly class DiagnosisEngine
 {
@@ -19,7 +17,7 @@ readonly class DiagnosisEngine
     ) {}
 
     /**
-     * @param array{ symptom_id: int, cf_user: float }[] $rawEvidence
+     * @param  array{ symptom_id: int, cf_user: float }[]  $rawEvidence
      * @return array{
      *   results: list<array{disease: Disease, final_cf: float, evidence: list<EvidenceDto>, combine_steps: list<float>}>,
      *   logic_trace: list<array{rule_code: string, rule_type: string, matched: bool, trace: array}>
@@ -66,6 +64,7 @@ readonly class DiagnosisEngine
                 if ($codeCmp !== 0) {
                     return $codeCmp;
                 }
+
                 return $a['symptom']->id <=> $b['symptom']->id;
             });
 

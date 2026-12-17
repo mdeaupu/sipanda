@@ -12,7 +12,7 @@ readonly class EvidenceProcessor
     public const array ALLOWED_CF_USER = [0.0, 0.4, 0.6, 0.8, 1.0];
 
     /**
-     * @param array{ symptom_id: int, cf_user: float }[] $rawEvidence
+     * @param  array{ symptom_id: int, cf_user: float }[]  $rawEvidence
      * @return list<array{symptom: Symptom, cf_user: float, cf_rule: float, evidence_type: string}>
      */
     public function process(array $rawEvidence): array
@@ -57,6 +57,7 @@ readonly class EvidenceProcessor
             if ($codeCmp !== 0) {
                 return $codeCmp;
             }
+
             return $a['symptom']->id <=> $b['symptom']->id;
         });
 

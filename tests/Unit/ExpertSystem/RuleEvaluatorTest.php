@@ -15,12 +15,13 @@ use Tests\TestCase;
 class RuleEvaluatorTest extends TestCase
 {
     use RefreshDatabase;
+
     private RuleEvaluator $evaluator;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->evaluator = new RuleEvaluator();
+        $this->evaluator = new RuleEvaluator;
     }
 
     public function test_diagnosis_rule_match_when_all_antecedents_present(): void

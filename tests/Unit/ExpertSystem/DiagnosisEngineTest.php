@@ -17,15 +17,16 @@ use Tests\TestCase;
 class DiagnosisEngineTest extends TestCase
 {
     use RefreshDatabase;
+
     private DiagnosisEngine $engine;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->engine = new DiagnosisEngine(
-            new EvidenceProcessor(),
-            new RuleEvaluator(),
-            new CertaintyFactorCalculator()
+            new EvidenceProcessor,
+            new RuleEvaluator,
+            new CertaintyFactorCalculator
         );
     }
 

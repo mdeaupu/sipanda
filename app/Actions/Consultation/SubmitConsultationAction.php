@@ -4,20 +4,21 @@ declare(strict_types=1);
 
 namespace App\Actions\Consultation;
 
+use App\DTO\ExpertSystem\EvidenceDto;
 use App\Models\Consultation;
+use App\Models\ConsultationLogicRule;
 use App\Models\ConsultationSymptom;
 use App\Models\DiagnosisEvidence;
 use App\Models\DiagnosisResult;
-use App\Models\ConsultationLogicRule;
+use App\Models\Disease;
 use App\Models\DiseaseSymptomRule;
+use App\Models\LogicRule;
 use App\Models\Symptom;
-use App\DTO\ExpertSystem\EvidenceDto;
 use App\Services\ExpertSystem\CertaintyFactorCalculator;
 use App\Services\ExpertSystem\DiagnosisEngine;
 use App\Services\ExpertSystem\EvidenceProcessor;
 use App\Services\ExpertSystem\RuleEvaluator;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 readonly class SubmitConsultationAction
 {
@@ -29,10 +30,9 @@ readonly class SubmitConsultationAction
     ) {}
 
     /**
-     * @param array{ display_name?: string, age?: int, symptoms: list<array{symptom_id: int, cf_user: float}> } $input
-     * @param string $publicId
-     * @param string $rawToken
-     * @return array{consultation: Consultation, results: list<array{disease: \App\Models\Disease, final_cf: float, evidence: list<EvidenceDto>, combine_steps: list<float>}>, logic_trace: list<array>}
+     * @param  array{ display_name?: string, age?: int, symptoms: list<array{symptom_id: int, cf_user: float}> }  $input
+     * @return array{consultation: Consultation, results: list<array{disease: Disease, final_cf: float, evidence: list<EvidenceDto>, combine_steps: list<float>}>, logic_trace: list<array>}
+     *
      * @throws \Exception
      */
     public function execute(array $input, string $publicId, string $rawToken): array
@@ -79,10 +79,10 @@ readonly class SubmitConsultationAction
 
         // Simpan snapshot knowledge base
         $kbSnapshot = [
-            'disease_count' => \App\Models\Disease::count(),
-            'symptom_count' => \App\Models\Symptom::count(),
-            'rule_count' => \App\Models\DiseaseSymptomRule::count(),
-            'logic_rule_count' => \App\Models\LogicRule::count(),
+            'disease_count' => Disease::count(),
+            'symptom_count' => Symptom::count(),
+            'rule_count' => DiseaseSymptomRule::count(),
+            'logic_rule_count' => LogicRule::count(),
             'generated_at' => now()->toISOString(),
         ];
 
@@ -91,8 +91,8 @@ readonly class SubmitConsultationAction
             $validSymptoms,
             $engineResult,
             $kbSnapshot,
-            $input,
-            $rawToken
+            $input
+
         ) {
             // Update consultation
             $consultation->update([

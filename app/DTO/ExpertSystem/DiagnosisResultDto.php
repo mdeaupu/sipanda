@@ -7,8 +7,8 @@ namespace App\DTO\ExpertSystem;
 readonly class DiagnosisResultDto
 {
     /**
-     * @param list<EvidenceDto> $evidenceTrace
-     * @param list<array<string, mixed>> $logicTrace
+     * @param  list<EvidenceDto>  $evidenceTrace
+     * @param  list<array<string, mixed>>  $logicTrace
      */
     public function __construct(
         public string $diseaseCode,

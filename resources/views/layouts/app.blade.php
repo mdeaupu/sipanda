@@ -58,6 +58,31 @@
 
                 <x-menu-item title="Hello" icon="o-sparkles" link="/" />
 
+                {{-- Admin Menu --}}
+                @if ($user && $user->role === 'admin')
+                    <x-menu-sub title="Dashboard">
+                        <x-menu-item title="Dashboard Admin" link="{{ route('admin.dashboard') }}" />
+                    </x-menu-sub>
+
+                    <x-menu-sub title="Riwayat Konsultasi">
+                        <x-menu-item title="Daftar Konsultasi" link="{{ route('admin.consultations.index') }}" />
+                    </x-menu-sub>
+
+                    <x-menu-sub title="Data Penyakit">
+                        <x-menu-item title="Kelola Penyakit" link="{{ route('admin.diseases.index') }}" />
+                    </x-menu-sub>
+
+                    <x-menu-sub title="Data Gejala">
+                        <x-menu-item title="Kelola Gejala" link="{{ route('admin.symptoms.index') }}" />
+                    </x-menu-sub>
+
+                    <x-menu-sub title="Aturan / CF Rule">
+                        <x-menu-item title="Kelola CF Rule" link="{{ route('admin.cf-rules.index') }}" />
+                    </x-menu-sub>
+
+                    <x-menu-separator />
+                @endif
+
                 <x-menu-sub title="Settings" icon="o-cog-6-tooth">
                     <x-menu-item title="Wifi" icon="o-wifi" link="####" />
                     <x-menu-item title="Archives" icon="o-archive-box" link="####" />
