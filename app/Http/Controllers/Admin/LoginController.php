@@ -30,7 +30,7 @@ class LoginController extends Controller
 
         if (! $user || ! $user->is_active || $user->role !== 'admin') {
             throw ValidationException::withMessages([
-                'email' => 'Kredensial admin tidak valid atau akun tidak aktif.',
+                'email' => 'Email atau kata sandi salah.',
             ]);
         }
 
@@ -38,7 +38,7 @@ class LoginController extends Controller
             RateLimiter::hit($this->rateLimitKey($request));
 
             throw ValidationException::withMessages([
-                'email' => 'Kredensial admin tidak valid.',
+                'email' => 'Email atau kata sandi salah.',
             ]);
         }
 

@@ -151,4 +151,120 @@ class ConsultationFlowTest extends TestCase
     {
         $this->assertTrue(abs($expected - $actual) < 1e-9, $message ?: sprintf('Expected %f, got %f', $expected, $actual));
     }
+
+    public function test_double_submit_duplicate_symptom_does_not_cause_1062(): void
+    {
+        $g01 = Symptom::where('code', 'G01')->first();
+
+        $consultation = Consultation::create([
+            'public_id' => 'test-double-001',
+            'user_id' => null,
+            'session_token_hash' => hash('sha256', 'double-token'),
+            'display_name' => 'Double User',
+            'age' => 25,
+            'status' => 'draft',
+            'knowledge_base_snapshot' => null,
+            'consulted_at' => null,
+        ]);
+
+        session(['consultation_token_test-double-001' => 'double-token']);
+
+        $action = app(SubmitConsultationAction::class);
+
+        // Submit pertama kali
+        $result1 = $action->execute([
+            'display_name' => 'Double User',
+            'age' => 25,
+            'symptoms' => [
+                ['symptom_id' => $g01->id, 'cf_user' => 0.8],
+                ['symptom_id' => $g01->id, 'cf_user' => 0.8], // duplikat sengaja
+            ],
+        ], 'test-double-001', 'double-token');
+
+        $this->assertSame('completed', $result1['consultation']->status);
+
+        // Hanya harus ada 1 baris consultation_symptom (dedup)
+        $this->assertCount(1, $result1['consultation']->consultationSymptoms);
+
+        // Submit lagi dengan consultation yang sudah completed harus ditolak
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Konsultasi sudah selesai dan tidak dapat diproses ulang.');
+
+        $action->execute([
+            'display_name' => 'Double User',
+            'age' => 25,
+            'symptoms' => [
+                ['symptom_id' => $g01->id, 'cf_user' => 0.8],
+            ],
+        ], 'test-double-001', 'double-token');
+    }
+
+    public function test_symptom_cf_user_zero_not_inserted_to_consultation_symptoms(): void
+    {
+        $g01 = Symptom::where('code', 'G01')->first();
+
+        $consultation = Consultation::create([
+            'public_id' => 'test-cf-zero-001',
+            'user_id' => null,
+            'session_token_hash' => hash('sha256', 'cf-zero-token'),
+            'display_name' => 'CF Zero User',
+            'age' => 25,
+            'status' => 'draft',
+            'knowledge_base_snapshot' => null,
+            'consulted_at' => null,
+        ]);
+
+        session(['consultation_token_test-cf-zero-001' => 'cf-zero-token']);
+
+        $action = app(SubmitConsultationAction::class);
+        $result = $action->execute([
+            'display_name' => 'CF Zero User',
+            'age' => 25,
+            'symptoms' => [
+                ['symptom_id' => $g01->id, 'cf_user' => 0.0], // harus diabaikan
+            ],
+        ], 'test-cf-zero-001', 'cf-zero-token');
+
+        $this->assertSame('completed', $result['consultation']->status);
+        // Tidak ada consultation_symptoms karena cf_user = 0.0 diabaikan
+        $this->assertCount(0, $result['consultation']->consultationSymptoms);
+    }
+
+    public function test_sqlstate_does_not_leak_to_ui_error_message(): void
+    {
+        $g01 = Symptom::where('code', 'G01')->first();
+
+        $consultation = Consultation::create([
+            'public_id' => 'test-sql-leak-001',
+            'user_id' => null,
+            'session_token_hash' => hash('sha256', 'leak-token'),
+            'display_name' => 'Leak User',
+            'age' => 25,
+            'status' => 'completed', // sudah completed -> guard aktif
+            'knowledge_base_snapshot' => null,
+            'consulted_at' => now(),
+        ]);
+
+        session(['consultation_token_test-sql-leak-001' => 'leak-token']);
+
+        $action = app(SubmitConsultationAction::class);
+
+        try {
+            $action->execute([
+                'display_name' => 'Leak User',
+                'age' => 25,
+                'symptoms' => [
+                    ['symptom_id' => $g01->id, 'cf_user' => 0.8],
+                ],
+            ], 'test-sql-leak-001', 'leak-token');
+
+            $this->fail('Harus melempar exception karena konsultasi sudah completed.');
+        } catch (\Exception $e) {
+            // Pesan exception harus user-friendly, tidak mengandung SQLSTATE / detail database
+            $this->assertStringNotContainsString('SQLSTATE', $e->getMessage());
+            $this->assertStringNotContainsString('Integrity constraint violation', $e->getMessage());
+            $this->assertStringNotContainsString('duplicate entry', strtolower($e->getMessage()));
+            $this->assertStringContainsString('sudah selesai', $e->getMessage());
+        }
+    }
 }

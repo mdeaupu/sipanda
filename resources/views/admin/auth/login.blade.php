@@ -62,7 +62,7 @@
                 </form>
 
                 <div class="mt-6 text-center text-sm text-neutral-600">
-                    <p>Akun default: admin@sipanda.local / admin123</p>
+                    <p>Hubungi administrator untuk mendapatkan kredensial masuk.</p>
                 </div>
             </div>
         </div>

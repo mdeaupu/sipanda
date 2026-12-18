@@ -6,6 +6,7 @@ namespace App\Livewire\Admin;
 
 use App\Actions\KnowledgeBase\DeactivateSymptomAction;
 use App\Models\Symptom;
+use Illuminate\Support\Facades\Log;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -47,7 +48,15 @@ class SymptomIndex extends Component
     {
         $symptom = Symptom::find($this->deletingId);
         if ($symptom) {
-            $action->execute($symptom);
+            try {
+                $action->execute($symptom);
+            } catch (\Throwable $e) {
+                Log::error('Gagal menonaktifkan gejala: '.$e->getMessage(), [
+                    'symptom_id' => $symptom->id,
+                    'exception' => get_class($e),
+                ]);
+                $this->addError('deletingId', 'Gagal menonaktifkan gejala. Mohon coba lagi.');
+            }
         }
         $this->deletingId = null;
         $this->redirect(request()->header('referer'), navigate: true);

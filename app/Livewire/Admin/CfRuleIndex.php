@@ -6,6 +6,7 @@ namespace App\Livewire\Admin;
 
 use App\Actions\KnowledgeBase\DeactivateDiseaseSymptomRuleAction;
 use App\Models\DiseaseSymptomRule;
+use Illuminate\Support\Facades\Log;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -55,7 +56,15 @@ class CfRuleIndex extends Component
     {
         $rule = DiseaseSymptomRule::find($this->deletingId);
         if ($rule) {
-            $action->execute($rule);
+            try {
+                $action->execute($rule);
+            } catch (\Throwable $e) {
+                Log::error('Gagal menonaktifkan aturan CF: '.$e->getMessage(), [
+                    'rule_id' => $rule->id,
+                    'exception' => get_class($e),
+                ]);
+                $this->addError('deletingId', 'Gagal menonaktifkan aturan CF. Mohon coba lagi.');
+            }
         }
         $this->deletingId = null;
         $this->redirect(request()->header('referer'), navigate: true);

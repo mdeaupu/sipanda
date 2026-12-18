@@ -65,6 +65,18 @@ class CfRuleForm extends Component
                 'cfRule' => 'required|numeric|between:-1,1',
             ]);
 
+            // Cek keunikan kombinasi disease_id + symptom_id, kecualikan rule saat ini
+            $exists = DiseaseSymptomRule::where('disease_id', $this->diseaseId)
+                ->where('symptom_id', $this->symptomId)
+                ->where('id', '!=', $this->rule?->id)
+                ->exists();
+
+            if ($exists) {
+                $this->addError('cfRule', 'Pasangan penyakit dan gejala sudah ada pada aturan lain.');
+
+                return;
+            }
+
             $updateAction->execute($this->rule, [
                 'disease_id' => (int) $this->diseaseId,
                 'symptom_id' => (int) $this->symptomId,

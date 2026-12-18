@@ -4,6 +4,6 @@
     </svg>
     <div>
         <p class="font-semibold">Penting:</p>
-        <p>{{ isset($children) ? $children : '' }}</p>
+        <p>{{ $slot }}</p>
     </div>
 </div>

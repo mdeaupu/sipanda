@@ -7,6 +7,9 @@ namespace App\Livewire\Public;
 use App\Actions\Consultation\StartConsultationAction;
 use App\Actions\Consultation\SubmitConsultationAction;
 use App\Models\Symptom;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Livewire\Component;
 
 class ConsultationForm extends Component
@@ -60,7 +63,7 @@ class ConsultationForm extends Component
         if (isset($this->selectedSymptoms[$symptomId])) {
             unset($this->selectedSymptoms[$symptomId]);
         } else {
-            $this->selectedSymptoms[$symptomId] = $this->cfUser;
+            $this->selectedSymptoms[$symptomId] = (float) $this->cfUser;
             $this->symptomToEdit = $symptomId;
         }
     }
@@ -80,6 +83,7 @@ class ConsultationForm extends Component
     {
         $this->isSubmitting = true;
         $this->errorMessage = '';
+        $this->successMessage = '';
 
         try {
             $symptoms = array_map(
@@ -104,13 +108,28 @@ class ConsultationForm extends Component
             $this->redirectRoute(
                 'consultation.result',
                 ['publicId' => $this->publicId],
-                [], // query
+                ['token' => $this->rawToken],
                 true, // absolute
                 true // navigate
             );
+        } catch (QueryException $e) {
+            $this->isSubmitting = false;
+            $errorRef = Str::upper(Str::random(6));
+            Log::error('QueryException saat submit konsultasi [ref: '.$errorRef.']: '.$e->getMessage(), [
+                'public_id' => $this->publicId,
+                'error_ref' => $errorRef,
+                'exception' => get_class($e),
+            ]);
+            $this->errorMessage = 'Gagal menyimpan gejala konsultasi (ref: '.$errorRef.'). Mohon coba lagi.';
         } catch (\Throwable $e) {
             $this->isSubmitting = false;
-            $this->errorMessage = $e->getMessage() ?: 'Terjadi kesalahan saat memproses konsultasi.';
+            $errorRef = Str::upper(Str::random(6));
+            Log::error('Throwable saat submit konsultasi [ref: '.$errorRef.']: '.$e->getMessage(), [
+                'public_id' => $this->publicId,
+                'error_ref' => $errorRef,
+                'exception' => get_class($e),
+            ]);
+            $this->errorMessage = 'Terjadi kesalahan saat memproses konsultasi (ref: '.$errorRef.').';
         }
     }
 

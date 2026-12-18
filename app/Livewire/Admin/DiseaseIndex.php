@@ -6,6 +6,7 @@ namespace App\Livewire\Admin;
 
 use App\Actions\KnowledgeBase\DeactivateDiseaseAction;
 use App\Models\Disease;
+use Illuminate\Support\Facades\Log;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -47,7 +48,15 @@ class DiseaseIndex extends Component
     {
         $disease = Disease::find($this->deletingId);
         if ($disease) {
-            $action->execute($disease);
+            try {
+                $action->execute($disease);
+            } catch (\Throwable $e) {
+                Log::error('Gagal menonaktifkan penyakit: '.$e->getMessage(), [
+                    'disease_id' => $disease->id,
+                    'exception' => get_class($e),
+                ]);
+                $this->addError('deletingId', 'Gagal menonaktifkan penyakit. Mohon coba lagi.');
+            }
         }
         $this->deletingId = null;
         $this->redirect(request()->header('referer'), navigate: true);

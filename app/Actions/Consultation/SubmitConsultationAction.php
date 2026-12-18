@@ -39,6 +39,11 @@ readonly class SubmitConsultationAction
     {
         $consultation = Consultation::where('public_id', $publicId)->firstOrFail();
 
+        // Guard: konsultasi yang sudah selesai tidak boleh diproses ulang
+        if ($consultation->status === 'completed') {
+            throw new \Exception('Konsultasi sudah selesai dan tidak dapat diproses ulang.');
+        }
+
         // Verifikasi token sesi
         $storedHash = hash('sha256', $rawToken);
         if (! hash_equals($consultation->session_token_hash, $storedHash)) {
@@ -48,9 +53,17 @@ readonly class SubmitConsultationAction
         // Validasi server-side: hanya gejala aktif dan CF_User yang sah
         $allowedCfUser = [0.0, 0.4, 0.6, 0.8, 1.0];
         $validSymptoms = [];
+        $seenSymptomIds = [];
 
         foreach ($input['symptoms'] ?? [] as $item) {
-            $symptom = Symptom::where('id', $item['symptom_id'])->where('is_active', true)->first();
+            $symptomId = (int) $item['symptom_id'];
+
+            // Deduplikasi berdasarkan symptom_id (pertahankan entri pertama)
+            if (isset($seenSymptomIds[$symptomId])) {
+                continue;
+            }
+
+            $symptom = Symptom::where('id', $symptomId)->where('is_active', true)->first();
             if (! $symptom) {
                 continue;
             }
@@ -59,6 +72,13 @@ readonly class SubmitConsultationAction
             if (! in_array($cfUser, $allowedCfUser, true)) {
                 continue;
             }
+
+            // Abaikan gejala dengan confidence <= 0.0 (tidak masuk consultation_symptoms)
+            if ($cfUser <= 0.0) {
+                continue;
+            }
+
+            $seenSymptomIds[$symptomId] = true;
 
             $validSymptoms[] = [
                 'symptom_id' => $symptom->id,
@@ -103,16 +123,20 @@ readonly class SubmitConsultationAction
                 'consulted_at' => now(),
             ]);
 
-            // Simpan consultation_symptoms
+            // Simpan consultation_symptoms (idempoten via updateOrCreate)
             foreach ($validSymptoms as $item) {
                 $symptom = Symptom::find($item['symptom_id']);
-                ConsultationSymptom::create([
-                    'consultation_id' => $consultation->id,
-                    'symptom_id' => $symptom->id,
-                    'user_cf' => $item['cf_user'],
-                    'symptom_code_snapshot' => $symptom->code,
-                    'symptom_name_snapshot' => $symptom->name,
-                ]);
+                ConsultationSymptom::updateOrCreate(
+                    [
+                        'consultation_id' => $consultation->id,
+                        'symptom_id' => $symptom->id,
+                    ],
+                    [
+                        'user_cf' => $item['cf_user'],
+                        'symptom_code_snapshot' => $symptom->code,
+                        'symptom_name_snapshot' => $symptom->name,
+                    ]
+                );
             }
 
             // Simpan diagnosis_results dan diagnosis_evidences

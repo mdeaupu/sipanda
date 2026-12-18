@@ -40,7 +40,7 @@ class ConsultationResult extends Component
         }
 
         // Verifikasi token
-        $rawToken = session('consultation_token_'.$publicId);
+        $rawToken = session('consultation_token_'.$publicId) ?? request()->query('token');
         if ($rawToken && hash_equals($this->consultation->session_token_hash, hash('sha256', $rawToken))) {
             $this->isValidToken = true;
             $this->token = $rawToken;
@@ -60,8 +60,14 @@ class ConsultationResult extends Component
         $results = [];
         $redFlagWarnings = [];
 
-        foreach ($this->consultation->diagnosisResults()->orderBy('ranking')->get() as $result) {
-            $evidences = $result->diagnosisEvidences()->orderBy('combine_position')->get()->map(fn ($e) => [
+        // Eager load untuk menghindari N+1 query
+        $consultation = $this->consultation->load([
+            'diagnosisResults.diagnosisEvidences',
+            'consultationSymptoms.symptom',
+        ]);
+
+        foreach ($this->consultation->diagnosisResults->sortBy('ranking') as $result) {
+            $evidences = $result->diagnosisEvidences->sortBy('combine_position')->map(fn ($e) => [
                 'symptom_code' => $e->symptom_code_snapshot,
                 'symptom_name' => $e->symptom_name_snapshot,
                 'cf_user' => (float) $e->cf_user,
@@ -82,24 +88,21 @@ class ConsultationResult extends Component
                 'evidences' => $evidences,
             ];
 
-            // Red flag warning
+            // Red flag warning — gunakan snapshot agar tetap tampil meskipun disease master dinonaktifkan
             if ($result->final_cf > 0) {
-                // Cek apakah disease adalah red flag
-                $disease = Disease::where('code', $result->disease_code_snapshot)->first();
-                if ($disease && $disease->is_red_flag) {
+                if (in_array($result->disease_code_snapshot, ['P01', 'P07', 'P10'], true)) {
                     $redFlagWarnings[] = [
-                        'disease_code' => $disease->code,
-                        'disease_name' => $disease->name,
-                        'warning' => 'Peringatan medis: '.$disease->name.' terdeteksi sebagai kondisi serius. Segera cari pertolongan dokter.',
+                        'disease_code' => $result->disease_code_snapshot,
+                        'disease_name' => $result->disease_name_snapshot,
+                        'warning' => 'Peringatan medis: '.$result->disease_name_snapshot.' terdeteksi sebagai kondisi serius. Segera cari pertolongan dokter.',
                     ];
                 }
             }
         }
 
-        // Cek gejala red-flag yang dipilih
-        $redFlagSymptoms = $this->consultation->consultationSymptoms()
-            ->whereHas('symptom', fn ($q) => $q->where('is_red_flag', true))
-            ->get();
+        // Cek gejala red-flag yang dipilih (gunakan relasi yang sudah di-eager-load)
+        $redFlagSymptoms = $consultation->consultationSymptoms
+            ->where('symptom.is_red_flag', true);
 
         foreach ($redFlagSymptoms as $rs) {
             $redFlagWarnings[] = [
@@ -110,7 +113,7 @@ class ConsultationResult extends Component
         }
 
         $this->results = $results;
-        $this->logicTrace = $this->consultation->consultationLogicRules()->get()->map(fn ($lr) => [
+        $this->logicTrace = $consultation->consultationLogicRules()->get()->map(fn ($lr) => [
             'rule_code' => $lr->rule_code_snapshot,
             'rule_type' => $lr->rule_type_snapshot,
             'matched' => $lr->matched,
